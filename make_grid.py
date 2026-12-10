@@ -1,0 +1,72 @@
+import glob
+import json
+import os
+import re
+import sqlite3
+import sys
+from datetime import datetime, timezone
+
+DB_FILE = sys.argv[1] if len(sys.argv) > 1 else "/out/courses.db"
+OUT_DIR = sys.argv[2] if len(sys.argv) > 2 else "/out/html/data"
+DAYS = {"Mon": "M", "Tue": "T", "Wed": "W", "Thu": "R"}
+
+
+def season(month):
+    return "spring" if month <= 3 else "summer" if month <= 7 else "fall"
+
+
+def clock(text):
+    return datetime.strptime(text.replace(" ", ""), "%I:%M%p").strftime("%H%M")
+
+
+db = sqlite3.connect(DB_FILE)
+db.row_factory = sqlite3.Row
+terms = {}  # "2027-spring" -> (titles, sections)
+
+for row in db.execute("SELECT * FROM courses"):
+    start = re.search(r"\d\d/\d\d/\d{4}", row["Dates"])
+    parts = row["Course"].split()
+    if not start or len(parts) != 3:
+        continue
+    first = datetime.strptime(start.group(), "%m/%d/%Y")
+    key = f"{first.year}-{season(first.month)}"
+    course, section = f"{parts[0]} {parts[1]}", parts[2]
+    meetings = set()
+    for name in row.keys():  # Days, Days 2, Days 3...
+        if name == "Days" or name.startswith("Days "):
+            times = re.findall(r"\d{1,2}:\d\d\s*[AP]M", row["Time" + name[4:]])
+            if len(times) == 2:
+                for day in re.findall("Mon|Tue|Wed|Thu", row[name]):
+                    meetings.add((DAYS[day], f"{clock(times[0])}-{clock(times[1])}"))
+    if meetings:
+        ordered = sorted(meetings, key=lambda m: ("MTWR".index(m[0]), m[1]))
+        seats = "/".join(str(row[k] or 0) for k in ("Available", "Capacity", "Waitlisted"))
+        programs = {"Shared by many programs" if p.startswith("Shared (") else p
+                    for p in row["Program"].split("; ")} - {"Not listed in a program", ""}
+        titles, sections = terms.setdefault(key, ({}, {}))
+        titles[course] = row["Title"]
+        sections[(course, section)] = (
+            f"{course}|{section}|{','.join(f'{d} {t}' for d, t in ordered)}|{seats}|{row['Location']}|{';'.join(sorted(programs))}")
+
+if not terms:
+    sys.exit("No classes with Monday-Thursday meeting times were found.")
+
+os.makedirs(OUT_DIR, exist_ok=True)
+for old in glob.glob(os.path.join(OUT_DIR, "*.js")):
+    os.remove(old)
+
+
+def write(name, variable, value):
+    with open(os.path.join(OUT_DIR, name), "w", encoding="utf-8") as f:
+        f.write(f"window.{variable}={json.dumps(value)};\n")
+
+
+updated = datetime.now(timezone.utc).isoformat()
+years = {}
+for key, (titles, sections) in sorted(terms.items()):
+    year, name = key.split("-")
+    years.setdefault(year, []).append(name)
+    write(f"{key}.js", "GRID", {"T": titles, "D": [sections[k] for k in sorted(sections)],
+                               "updated": updated})
+    print(f"{name.title()} {year}: {len(sections)} sections")
+write("terms.js", "TERMS", years)

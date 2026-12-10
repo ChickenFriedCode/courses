@@ -1,0 +1,40 @@
+name: Update schedule
+
+on:
+  schedule:
+    - cron: "19 6,18 * * *"   # 6:17 AM and 6:17 PM
+      timezone: "America/New_York"
+  workflow_dispatch:          # adds a "Run workflow" button
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build the scraper
+        run: docker build -t courses .
+      - name: Run the scraper
+        run: docker run --rm --ipc=host -v "$PWD":/out courses
+      - name: Make the grid the home page
+        run: cp html/schedule.html html/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: html
+      - id: deploy
+        uses: actions/deploy-pages@v4
