@@ -1225,14 +1225,18 @@
         return;
       }
 
-      // Choosing a person shows all of their classes, whatever the program or location
-      const rows = filteredPeople.size ? semesterData.D : semesterData.D.filter((row) => {
+      // Sections that match the chosen program and location
+      const chosen = programs.length > 0 || location !== "";
+      const matching = !chosen ? [] : semesterData.D.filter((row) => {
         const info = readRow(row);
         const locationOk = !location || location === "*" || info.location === location;
         const programOk = !programs.length || programs.includes("*") ||
                           info.programs.some((name) => programs.includes(name));
         return locationOk && programOk;
       });
+
+      // Choosing a person shows all of their classes, whatever the program or location
+      const rows = filteredPeople.size ? semesterData.D : matching;
 
       if (!rows.length) {
         $("msg").textContent = "No classes match that program and location.";
@@ -1247,8 +1251,14 @@
       firstHour = hours.length ? Math.min(...hours) : 8;
       lastHour = hours.length ? Math.max(...hours) : 12;
 
-      // One button per department in the current view
-      const departments = [...new Set(rows.map((row) => departmentOf(readRow(row).course)))].sort();
+      // One button per department: those in the chosen program and location, plus any
+      // department a selected person has a class in. Nothing else is listed.
+      const personRows = !filteredPeople.size ? [] : semesterData.D.filter((row) => {
+        const info = readRow(row);
+        return peopleAssignedTo(info.course, info.section).some((id) => filteredPeople.has(id));
+      });
+      const departmentRows = [...matching, ...personRows];
+      const departments = [...new Set(departmentRows.map((row) => departmentOf(readRow(row).course)))].sort();
       $("departments").innerHTML = departments.map((department) =>
         `<button class="department" data-department="${department}" style="--hue:${departmentHue(department)}">${department}</button>`
       ).join("") + '<button class="department clear" data-clear="1">Clear</button>';
