@@ -1,315 +1,1521 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GTC Schedule Grid</title>
-<meta name="claude:search" content="A weekly Monday to Thursday class schedule grid for Greenville Technical College. Pick a year, semester, and a program or location to see sections, then search, filter by open seats, and assign named people to classes.">
-<style>
-:root{--bg:#fafaf8;--fg:#1d1d1b;--muted:#6b6b66;--line:#dcdcd5;--card:#fff;--hl:#fff3c4;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#ececE8;--muted:#9a9a93;--line:#34342f;--card:#222220;--hl:#4a4220;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#171716;--fg:#ececE8;--muted:#9a9a93;--line:#34342f;--card:#222220;--hl:#4a4220;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 8px 8px}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-h1{font-size:18px;margin:12px 0 2px}
-.sub{color:var(--muted);font-size:12px;margin:0 0 10px}
-.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
-input[type=search],input[type=text],select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);min-width:0}
-input[type=search]{flex:1 1 130px}
-label{font-size:13px;display:flex;gap:4px;align-items:center}
-.deps{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
-.d{font:inherit;font-size:12px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-left:3px solid hsl(var(--h,0) 60% 50%);border-radius:14px;padding:4px 10px;cursor:pointer}
-.d.on{background:var(--hl);border-color:hsl(var(--h) 60% 50%);font-weight:600}
-.d.clr{border-left-width:1px;color:var(--muted)}
-.count{font-size:12px;color:var(--muted);margin:0 0 6px}
-table{width:100%;border-collapse:collapse;table-layout:fixed}
-th{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);font-size:12px;padding:6px 2px;border-bottom:2px solid var(--line)}
-th:first-child,td:first-child{width:42px}
-td{vertical-align:top;border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:3px 2px;min-height:28px}
-td.t{border-left:0;font-size:11px;color:var(--muted);text-align:right;padding-right:4px;white-space:nowrap}
-.chip{display:block;width:100%;text-align:left;font:inherit;font-size:10.5px;line-height:1.25;color:var(--fg);background:var(--card);border:1px solid var(--line);border-left:3px solid hsl(var(--h) 60% 50%);border-radius:5px;padding:2px 3px;margin-bottom:3px;cursor:pointer}
-.chip b{display:block;font-size:11px}
-.chip span{color:var(--muted)}
-.chip.sel{background:var(--hl)}
-.chip.full b::after{content:" · full";font-weight:400;color:var(--muted)}
-#info{position:sticky;bottom:0;margin-top:8px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:13px;min-height:20px}
-.note{color:var(--muted);font-size:11.5px;margin-top:10px}
-.people{margin-bottom:10px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
-.people h2{font-size:14px;margin:0 0 6px}
-.prow{display:flex;gap:6px}
-.prow input{flex:1;min-width:0}
-#pa{font:inherit;padding:6px 14px;border:0;border-radius:8px;background:var(--fg);color:var(--bg);cursor:pointer}
-.pl,.pk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.pp{display:inline-flex;gap:4px;align-items:center;font-size:13px;padding:2px 4px 2px 8px;border:1px solid var(--c);border-radius:14px}
-.pp b{color:var(--c)}
-.pp button{font:inherit;border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px;font-size:16px}
-.pb{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--c);border-radius:14px;padding:4px 10px;cursor:pointer}
-.pb.on{background:var(--c);color:#fff}
-.hint{font-size:12px;font-weight:400;color:var(--muted)}
-.m{display:block;font-style:normal;margin-top:1px}
-.chip em{font-style:normal}
-.multi{position:relative;max-width:100%}
-.multi summary{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
-.multi div{position:absolute;left:0;top:100%;z-index:20;width:min(340px,90vw);max-height:50vh;overflow:auto;padding:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:8px}
-.multi div label{padding:3px 0}
-.multi.off{opacity:.5;pointer-events:none}
-.chip .s{display:block}
-:root[data-theme="light"]{color-scheme:light}
-#theme{float:right;margin-top:10px;font:inherit;font-size:12px;padding:4px 12px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer}
-.pp.on{background:var(--hl);font-weight:600}
-.pp button[data-i]{color:var(--fg);font-size:13px;padding:0}
-#share{font:inherit;padding:6px 12px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer}
-.chip.cf{box-shadow:0 0 0 2px var(--cf);background:color-mix(in srgb,var(--cf) 22%,var(--card))}
-.chip .cft,#info .cft{color:var(--fg);font-weight:600}
-</style>
-<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GTC Schedule Grid</title>
+
+  <style>
+    /* ============================================================
+       Colors
+       light-dark(LIGHT, DARK) picks a color from the active theme.
+       The theme follows the computer's setting until the
+       Light/Dark button on the page is used.
+       ============================================================ */
+    :root {
+      color-scheme: light dark;
+      --bg:        light-dark(#fafaf8, #171716);
+      --fg:        light-dark(#1d1d1b, #ececE8);
+      --muted:     light-dark(#6b6b66, #9a9a93);
+      --line:      light-dark(#dcdcd5, #34342f);
+      --card:      light-dark(#ffffff, #222220);
+      --highlight: light-dark(#fff3c4, #4a4220);
+
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"]  { color-scheme: dark; }
+
+    /* ============================================================
+       Page basics
+       ============================================================ */
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    body {
+      margin: 0;
+      padding: 0 8px 8px;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Keeps content clear of a phone's notch */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: env(safe-area-inset-top, 0px);
+      background: var(--bg);
+      z-index: 10;
+    }
+
+    h1 {
+      font-size: 18px;
+      margin: 12px 0 2px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0 0 10px;
+    }
+
+    .hint {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       Controls: the choosers, search box, and department buttons
+       ============================================================ */
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    input[type=search],
+    input[type=text],
+    select {
+      font: inherit;
+      min-width: 0;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--fg);
+    }
+
+    input[type=search] {
+      flex: 1 1 130px;
+    }
+
+    label {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .control-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    #theme {
+      float: right;
+      margin-top: 10px;
+      padding: 4px 12px;
+      font: inherit;
+      font-size: 12px;
+      color: var(--fg);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    #share {
+      padding: 6px 12px;
+      font: inherit;
+      color: var(--fg);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Program chooser: a drop-down list of check boxes */
+    .multi {
+      position: relative;
+      max-width: 100%;
+    }
+
+    .multi summary {
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      cursor: pointer;
+    }
+
+    .multi .choices {
+      position: absolute;
+      left: 0;
+      top: 100%;
+      z-index: 20;
+      width: min(340px, 90vw);
+      max-height: 50vh;
+      overflow: auto;
+      padding: 6px 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .multi .choices label {
+      padding: 3px 0;
+    }
+
+    .multi.off {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* Department buttons. --hue is the department's color. */
+    .departments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .department {
+      padding: 4px 10px;
+      font: inherit;
+      font-size: 12px;
+      color: var(--fg);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 3px solid hsl(var(--hue, 0) 60% 50%);
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .department.on {
+      background: var(--highlight);
+      border-color: hsl(var(--hue) 60% 50%);
+      font-weight: 600;
+    }
+
+    .department.clear {
+      border-left-width: 1px;
+      color: var(--muted);
+    }
+
+    .count {
+      margin: 0 0 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       People panel
+       --person is the person's color.
+       ============================================================ */
+    .people {
+      margin-bottom: 10px;
+      padding: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .people h2 {
+      margin: 0 0 6px;
+      font-size: 14px;
+    }
+
+    .add-person {
+      display: flex;
+      gap: 6px;
+    }
+
+    .add-person input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #add-person-button {
+      padding: 6px 14px;
+      font: inherit;
+      color: var(--bg);
+      background: var(--fg);
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .person-list,
+    .assign-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .person {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      padding: 2px 4px 2px 8px;
+      font-size: 13px;
+      border: 1px solid var(--person);
+      border-radius: 14px;
+    }
+
+    .person.on {
+      background: var(--highlight);
+      font-weight: 600;
+    }
+
+    .person b {
+      color: var(--person);
+    }
+
+    .person button {
+      padding: 0 4px;
+      font: inherit;
+      font-size: 16px;
+      color: var(--muted);
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .person button[data-person] {
+      padding: 0;
+      font-size: 13px;
+      color: var(--fg);
+    }
+
+    /* Buttons in the details panel that assign a person to a class */
+    .assign {
+      padding: 4px 10px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--fg);
+      background: var(--card);
+      border: 1px solid var(--person);
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .assign.on {
+      background: var(--person);
+      color: #fff;
+    }
+
+    /* ============================================================
+       The weekly grid
+       ============================================================ */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 5;
+      padding: 6px 2px;
+      font-size: 12px;
+      background: var(--bg);
+      border-bottom: 2px solid var(--line);
+    }
+
+    th:first-child,
+    td:first-child {
+      width: 42px;
+    }
+
+    td {
+      min-height: 28px;
+      padding: 3px 2px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+
+    td.hour {
+      padding-right: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+      border-left: 0;
+    }
+
+    /* The Online column is one tall box that scrolls if it gets long */
+    td.online {
+      vertical-align: top;
+    }
+
+    .online-scroll {
+      max-height: 75vh;
+      overflow: auto;
+    }
+
+    /* Wide grids scroll sideways on small screens */
+    @media (max-width: 1000px) {
+      .grid-wrap { overflow-x: auto; }
+      .grid-wrap table { min-width: 1000px; }
+    }
+
+    /* One class. --hue is the department color; --overlap is the
+       color shared by classes that overlap for the same person. */
+    .chip {
+      display: block;
+      width: 100%;
+      margin-bottom: 3px;
+      padding: 2px 3px;
+      font: inherit;
+      font-size: 10.5px;
+      line-height: 1.25;
+      text-align: left;
+      color: var(--fg);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 3px solid hsl(var(--hue) 60% 50%);
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .chip b {
+      display: block;
+      font-size: 11px;
+    }
+
+    .chip span {
+      color: var(--muted);
+    }
+
+    .chip .line {
+      display: block;
+    }
+
+    .chip.selected {
+      background: var(--highlight);
+    }
+
+    .chip.full b::after {
+      content: " · full";
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .chip.overlap {
+      box-shadow: 0 0 0 2px var(--overlap);
+      background: color-mix(in srgb, var(--overlap) 22%, var(--card));
+    }
+
+    .chip .overlap-note,
+    #details .overlap-note {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    /* Colored symbols showing which people are assigned to a class */
+    .markers {
+      display: block;
+      margin-top: 1px;
+      font-style: normal;
+    }
+
+    .markers em {
+      font-style: normal;
+    }
+
+    /* ============================================================
+       Details panel and footnote
+       ============================================================ */
+    #details {
+      position: sticky;
+      bottom: 0;
+      min-height: 20px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .note {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+  </style>
+
+  <!-- Applies the saved theme right away so the page doesn't flash the wrong colors -->
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    } catch (error) {}
+  </script>
 </head>
+
 <body>
-<button type="button" id="theme">Light theme</button>
-<h1 id="head">Class schedule</h1>
-<p class="sub">Greenville Technical College · Mon–Thu, grouped by the hour each class starts</p>
-<div class="bar"><select id="yr" aria-label="Year"><option value="">Year</option></select><select id="sem" aria-label="Semester"><option value="">Semester</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option></select><details id="prog" class="multi off"><summary tabindex="-1">Any program</summary><div></div></details><select id="loc" aria-label="Location" style="max-width:100%" disabled><option value="">Any location</option></select><span class="hint" id="msg">Choose a year and semester.</span></div>
-<div id="app" hidden>
-<div class="people"><h2>People <span class="hint">Add names, then tap a class to assign them. Select names to show only their classes. Saved in this browser.</span></h2><div class="prow"><input type="text" id="pn" placeholder="Add a name" maxlength="20"><button id="pa">Add</button></div><div class="pl" id="pl"></div></div>
-<div class="bar">
-<input type="search" id="q" placeholder="Search course, title, section">
-<label><input type="checkbox" id="open"> Open seats only</label>
-<button type="button" id="share">Copy link</button>
-</div>
-<div class="deps" id="dep"></div>
-<p class="count" id="count"></p>
-<table><thead><tr><th></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th></tr></thead><tbody id="g"></tbody></table>
-<div id="info">Tap a class for details.</div>
-<p class="note"><span id="asof"></span> Seats and times may change; confirm in Self-Service before registering. Friday, weekend and online meetings aren’t shown.</p>
-</div>
-<script src="data/terms.js"></script>
-<script>
-// The data folder is written by make_grid.py from courses.db
-const H={AMT:15,COL:45,ECE:285,EEM:150,EET:335,IMT:190,MFG:240,MTT:90};
-const DAYS="MTWR",DN={M:"Mon",T:"Tue",W:"Wed",R:"Thu"};
-const mins=s=>+s.slice(0,2)*60+ +s.slice(2);
-let T={},items=[],term="",lo=8,hi=17;
-// One entry per meeting day; ds and de are the first and last date (YYYYMMDD)
-function parse(r){const[c,s,m,k]=r.split("|"),[o,p,w]=k.split("/").map(Number),list=[];
- m.split(",").forEach(x=>{const[d,t,dt]=x.split(" "),[a,b]=t.split("-"),[ds,de]=(dt||"").split("-").map(Number);
-  [...d].forEach(ch=>list.push({c,s,d:ch,st:mins(a),en:mins(b),ds:ds||0,de:de||99999999,o,p,w,t:T[c]}))});
- return list}
-function build(D){items=[];D.forEach(r=>items.push(...parse(r)))}
-// ----- Time conflicts: classes that overlap for the same person share a color -----
-let SEC={},CF={};
-const CH=[0,28,52,135,185,225,275,325]; // conflict colors
-const clash=(a,b)=>a.some(x=>b.some(y=>x.d===y.d&&x.st<y.en&&y.st<x.en&&x.ds<=y.de&&y.ds<=x.de));
-function conflicts(){
- CF={};const near={},by={},up={};
- const root=x=>up[x]===undefined||up[x]===x?(up[x]=x):(up[x]=root(up[x]));
- for(const k in A)if(k.startsWith(term+"|"))A[k].forEach(id=>(by[id]=by[id]||[]).push(k.slice(term.length+1)));
- for(const id in by){
-  const ks=by[id],who=P.find(p=>p.id==id),name=who?who.name:"";
-  for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){
-   const a=SEC[ks[i]],b=SEC[ks[j]];
-   if(!a||!b||!clash(a,b))continue;
-   up[root(ks[i])]=root(ks[j]);
-   (near[ks[i]]=near[ks[i]]||[]).push([ks[j],name]);(near[ks[j]]=near[ks[j]]||[]).push([ks[i],name]);
-  }
- }
- const groups=[...new Set(Object.keys(near).map(root))].sort();
- for(const k in near)CF[k]={hue:CH[groups.indexOf(root(k))%CH.length],codes:[...new Set(near[k].map(x=>x[0].replace("|"," ")))],text:near[k].map(x=>x[0].replace("|"," ")+" ("+esc(x[1])+")").join(", ")};
-}
-const f=(m,ap)=>{const h=Math.floor(m/60),x=m%60,h12=h%12||12;return h12+":"+String(x).padStart(2,"0")+(ap?(h<12?" AM":" PM"):"")};
-const rng=(a,b)=>(a<720)===(b<720)?f(a)+"–"+f(b,1):f(a,1)+"–"+f(b,1);
-const $=id=>document.getElementById(id);
-let sel=null,selC=null,selS=null;
-function render(){
- conflicts();
- const q=$("q").value.trim().toLowerCase(),dep=[...document.querySelectorAll(".d.on")].map(b=>b.dataset.d),op=$("open").checked;
- const list=items.map((i,n)=>({...i,n})).filter(i=>(!only.size||(A[term+"|"+i.c+"|"+i.s]||[]).some(x=>only.has(x)))&&(!dep.length||dep.includes(i.c.slice(0,3)))&&(!op||i.o>0)&&(!q||(i.c+" "+i.s+" "+i.t).toLowerCase().includes(q)));
- list.sort((a,b)=>a.st-b.st||a.c.localeCompare(b.c)||a.s.localeCompare(b.s));
- $("count").textContent=new Set(list.map(i=>i.c+i.s)).size+" sections shown";
- let h="";
- for(let r=lo;r<=hi;r++){
-  h+="<tr><td class=t>"+f(r*60,1).replace(":00","")+"</td>";
-  for(const d of DAYS){
-   h+="<td>"+list.filter(i=>i.d===d&&Math.floor(i.st/60)===r).map(i=>
-    '<button class="chip'+(i.o<1?" full":"")+(sel===i.c+i.s?" sel":"")+(CF[i.c+"|"+i.s]?" cf":"")+'" style="--h:'+H[i.c.slice(0,3)]+(CF[i.c+"|"+i.s]?";--cf:hsl("+CF[i.c+"|"+i.s].hue+" 85% 55%)":"")+'" data-k="'+i.c+"|"+i.s+'"><b>'+i.c+" "+i.s+"</b><span>"+rng(i.st,i.en)+'</span><span class="s">Available '+i.o+' · Current '+(i.p-i.o)+'</span><span class="s">Total '+i.p+' · Waitlisted '+i.w+'</span>'+(CF[i.c+"|"+i.s]?'<span class="s cft">⚠ Overlaps '+CF[i.c+"|"+i.s].codes.join(", ")+"</span>":"")+mk(i.c,i.s)+"</button>").join("")+"</td>";
-  }
-  h+="</tr>";
- }
- $("g").innerHTML=h;
-}
-$("g").addEventListener("click",e=>{
- const b=e.target.closest(".chip");if(!b)return;
- const[c,s]=b.dataset.k.split("|");sel=c+s;selC=c;selS=s;
- const m=items.filter(i=>i.c===c&&i.s===s),g={};
- m.forEach(i=>{const k=rng(i.st,i.en);(g[k]=g[k]||[]).push(DN[i.d])});
- const t=Object.entries(g).map(([k,v])=>v.join(", ")+" "+k).join("; ");
- const x=m[0];
- info();
- render();
-});
-let P=[],A={},nid=0;
-const only=new Set(); // people whose classes are being shown
-try{const d=JSON.parse(localStorage.getItem("cmiP")||"null");if(d){P=d.P||[];A=d.A||{}}}catch(e){}
-// Names saved by the earlier grid belong to Spring 2027
-for(const k in A)if(k.split("|").length===2){A["2027-spring|"+k]=A[k];delete A[k]}
-nid=Math.max(0,...P.map(p=>p.id));
-const HU=[0,30,210,280,150,330,50,180],SY=["●","▲","■","◆","★","✚","♥","♠"];
-const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const save=()=>{try{localStorage.setItem("cmiP",JSON.stringify({P,A}))}catch(e){}};
-const mk=(c,s)=>{const a=A[term+"|"+c+"|"+s]||[],l=P.filter(p=>a.includes(p.id));return l.length?'<i class="m">'+l.map(p=>'<em style="color:hsl('+p.h+' 70% 50%)">'+p.sym+'</em>').join("")+'</i>':""};
-// Weekly meeting time for everything a person is assigned to this semester
-const hrs=id=>{let m=0;for(const k in A)if(k.startsWith(term+"|")&&A[k].includes(id))(SEC[k.slice(term.length+1)]||[]).forEach(i=>m+=i.en-i.st);return +(m/60).toFixed(1)};
-const taken=id=>Object.keys(A).filter(k=>k.startsWith(term+"|")&&A[k].includes(id)).length;
-function renderP(){$("pl").innerHTML=P.map(p=>'<span class="pp'+(only.has(p.id)?' on':'')+'" style="--c:hsl('+p.h+' 70% 50%)"><button data-i="'+p.id+'" aria-pressed="'+only.has(p.id)+'"><b>'+p.sym+'</b> '+esc(p.name)+' <span class="hint">'+taken(p.id)+(taken(p.id)===1?' class':' classes')+' · '+hrs(p.id)+' hrs/wk</span></button> <button data-r="'+p.id+'" aria-label="Remove '+esc(p.name)+'">×</button></span>').join("")}
-function info(){
- if(!selC)return;
- const m=items.filter(i=>i.c===selC&&i.s===selS),g={};
- m.forEach(i=>{const k=rng(i.st,i.en);(g[k]=g[k]||[]).push(DN[i.d])});
- const t=Object.entries(g).map(([k,v])=>v.join(", ")+" "+k).join("; "),x=m[0],a=A[term+"|"+selC+"|"+selS]||[];
- $("info").innerHTML="<b>"+selC+" "+selS+"</b> · "+esc(x.t)+"<br>"+t+"<br>"+"Available "+x.o+" · Current "+(x.p-x.o)+" · Total "+x.p+" · Waitlisted "+x.w+(CF[selC+"|"+selS]?'<div class="cft">⚠ Time overlap: '+CF[selC+"|"+selS].text+'</div>':"")+'<div class="pk">'+(P.length?P.map(p=>'<button class="pb'+(a.includes(p.id)?' on':'')+'" data-p="'+p.id+'" style="--c:hsl('+p.h+' 70% 50%)">'+p.sym+' '+esc(p.name)+'</button>').join(""):'<span class="hint">Add a name above to assign people to this class.</span>')+'</div>';
-}
-function addP(){const n=$("pn").value.trim();if(!n)return;const u=P.map(p=>p.k);let k=[0,1,2,3,4,5,6,7].find(x=>!u.includes(x));if(k===undefined)k=P.length%8;P.push({id:++nid,name:n,k,h:HU[k],sym:SY[k]});$("pn").value="";save();renderP();info();render()}
-$("pa").addEventListener("click",addP);
-$("pn").addEventListener("keydown",e=>{if(e.key==="Enter")addP()});
-$("pl").addEventListener("click",e=>{const n=e.target.closest("[data-i]");if(n){const i=+n.dataset.i;only.has(i)?only.delete(i):only.add(i);narrow();renderP();return}
-const b=e.target.closest("[data-r]");if(!b)return;const id=+b.dataset.r;P=P.filter(p=>p.id!==id);for(const k in A){A[k]=A[k].filter(x=>x!==id);if(!A[k].length)delete A[k]}save();renderP();info();render();if(only.delete(id)){renderP();narrow()}});
-$("info").addEventListener("click",e=>{const b=e.target.closest(".pb");if(!b)return;const k=term+"|"+selC+"|"+selS,id=+b.dataset.p,a=A[k]||(A[k]=[]),n=a.indexOf(id);if(n<0)a.push(id);else a.splice(n,1);if(!a.length)delete A[k];save();renderP();info();render()});
-let DATA=null,restore=null;
-function fill(id,values){const el=$(id);el.length=1;[...new Set(values.filter(Boolean))].sort().forEach(v=>el.add(new Option(v,v)));el.disabled=!values.length;el.value=""}
-const picked=()=>[...$("prog").querySelectorAll("input:checked")].map(c=>c.value);
-function label(){const p=picked();$("prog").querySelector("summary").textContent=!p.length?"Any program":p.length===1?p[0]:p.length+" programs"}
-function fillProg(values){
- const el=$("prog"),list=el.querySelector("div"),names=[...new Set(values.filter(Boolean))].sort();
- list.replaceChildren(...names.map(v=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=v;l.append(c,v);return l}));
- el.open=false;el.classList.toggle("off",!names.length);el.querySelector("summary").tabIndex=names.length?0:-1;label();
-}
-$("prog").addEventListener("change",label);
-document.addEventListener("click",e=>{if(!$("prog").contains(e.target))$("prog").open=false});
-function show(data){
- DATA=data;T=data.T;SEC={};data.D.forEach(r=>{const m=parse(r);if(m.length)SEC[m[0].c+"|"+m[0].s]=m});
- fill("loc",data.D.map(r=>r.split("|")[4]));
- fillProg(data.D.flatMap(r=>r.split("|")[5].split(";")));
- $("msg").textContent="Choose a program or location.";
- if(restore){
-  $("prog").querySelectorAll("input").forEach(c=>c.checked=(restore.p||[]).includes(c.value));label();
-  $("loc").value=restore.l||"";if($("loc").selectedIndex<0)$("loc").value="";
-  const link=restore.link;restore=null;
-  if(link)applyPeople(link);
-  narrow();
-  if(link){
-   $("q").value=link.q;$("open").checked=!!link.o;
-   document.querySelectorAll(".d[data-d]").forEach(b=>b.classList.toggle("on",link.d.includes(b.dataset.d)));
-   renderP();render();remember();
-  }
- }
-}
-function narrow(){
- const p=picked(),l=$("loc").value;
- sel=selC=selS=null;$("app").hidden=true;$("info").textContent="Tap a class for details.";
- if(!only.size&&!p.length&&!l){$("msg").textContent="Choose a program or location.";return}
- const rows=only.size?DATA.D:DATA.D.filter(r=>{const x=r.split("|");return(!l||x[4]===l)&&(!p.length||x[5].split(";").some(v=>p.includes(v)))});
- if(!rows.length){$("msg").textContent="No classes match that program and location.";return}
- build(rows);renderP();
- const starts=items.map(i=>Math.floor(i.st/60));lo=Math.min(...starts);hi=Math.max(...starts);
- const deps=[...new Set(rows.map(r=>r.split(" ")[0]))].sort();
- deps.forEach(p=>{if(!(p in H))H[p]=[...p].reduce((n,c)=>n*31+c.charCodeAt(0),0)%360});
- $("dep").innerHTML=deps.map(p=>'<button class="d" data-d="'+p+'" style="--h:'+H[p]+'">'+p+'</button>').join("")+'<button class="d clr" data-c="1">Clear</button>';
- $("asof").textContent="Last checked: "+new Date(DATA.updated).toLocaleString()+".";
- $("app").hidden=false;$("msg").textContent="";render();
-}
-function pick(){
- const y=$("yr").value,s=$("sem").value,ready=y&&s;
- only.clear();renderP();fillProg([]);fill("loc",[]);
- term=ready?y+"-"+s:"";sel=selC=selS=null;
- $("app").hidden=true;$("info").textContent="Tap a class for details.";
- $("head").textContent="Class schedule"+(ready?" · "+$("sem").selectedOptions[0].text+" "+y:"");
- if(!ready){$("msg").textContent="Choose a year and semester.";return}
- if(!(window.TERMS[y]||[]).includes(s)){$("msg").textContent="No classes for that semester.";return}
- $("msg").textContent="Loading…";
- const want=term,el=document.createElement("script");
- el.src="data/"+want+".js?v="+Date.now(); // skip the cached copy
- el.onload=()=>{el.remove();if(term===want)show(window.GRID)};
- el.onerror=()=>{el.remove();$("msg").textContent="Could not load that semester. Run the scraper again."};
- document.body.appendChild(el);
-}
-if(window.TERMS)Object.keys(window.TERMS).sort().forEach(y=>$("yr").add(new Option(y,y)));
-else $("msg").textContent="No data found. Run the scraper first.";
-["prog","loc"].forEach(id=>$(id).addEventListener("change",narrow));
-["yr","sem"].forEach(id=>$(id).addEventListener("change",pick));
-$("yr").value=$("sem").value="";
-// Pick up newer scraper results while the page stays open
-function refresh(){
- if(!DATA||!term||document.hidden)return;
- const want=term,el=document.createElement("script");
- el.src="data/"+want+".js?v="+Date.now();
- el.onload=()=>{el.remove();if(term===want&&window.GRID.updated!==DATA.updated){restore={p:picked(),l:$("loc").value};show(window.GRID)}};
- el.onerror=()=>el.remove();
- document.body.appendChild(el);
-}
-setInterval(refresh,5*60*1000);
-document.addEventListener("visibilitychange",refresh);
-// Remember the last year, semester, programs and location
-function remember(){restore=null;try{localStorage.setItem("cmiSel",JSON.stringify({y:$("yr").value,s:$("sem").value,p:picked(),l:$("loc").value}))}catch(e){}}
-["yr","sem","prog","loc"].forEach(id=>$(id).addEventListener("change",remember));
-try{restore=JSON.parse(localStorage.getItem("cmiSel"))}catch(e){}
-if(restore&&window.TERMS&&!location.hash.startsWith("#s=")){
- $("yr").value=restore.y;$("sem").value=restore.s;
- if($("yr").selectedIndex<0||$("sem").selectedIndex<0){$("yr").value=$("sem").value="";restore=null}
- else pick();
-}
-renderP();
-// ----- Share links: the setup travels in the part of the address after # -----
-function shareLink(){
- const ids=P.map(p=>p.id),a={};
- for(const k in A)if(k.startsWith(term+"|"))a[k.slice(term.length+1)]=A[k].map(id=>ids.indexOf(id));
- const x={y:$("yr").value,s:$("sem").value,p:picked(),l:$("loc").value,q:$("q").value,o:$("open").checked,
-  d:[...document.querySelectorAll(".d.on")].map(b=>b.dataset.d),n:P.map(p=>[p.name,p.k]),a,f:[...only].map(id=>ids.indexOf(id))};
- const bytes=new TextEncoder().encode(JSON.stringify(x));
- return location.href.split("#")[0]+"#s="+btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(""));
-}
-function applyPeople(x){
- const ids=x.n.map(([name,k])=>{
-  let p=P.find(v=>v.name===String(name));
-  if(!p){const c=Math.abs(parseInt(k)||0)%8;p={id:++nid,name:String(name),k:c,h:HU[c],sym:SY[c]};P.push(p)}
-  return p.id});
- const mine={},theirs={};
- for(const k in A)if(k.startsWith(term+"|"))mine[k]=A[k];
- for(const cs in x.a){const v=x.a[cs].map(i=>ids[i]).filter(Boolean);if(v.length)theirs[term+"|"+cs]=v}
- const text=o=>Object.keys(o).sort().map(k=>k+":"+[...o[k]].sort()).join(";");
- if(!Object.keys(mine).length||text(mine)===text(theirs)||confirm("Replace your class assignments for this semester with the ones in the link?")){
-  for(const k in mine)delete A[k];
-  Object.assign(A,theirs);
- }
- x.f.forEach(i=>{if(ids[i])only.add(ids[i])});
- save();
-}
-$("share").addEventListener("click",()=>{
- const url=shareLink(),manual=()=>prompt("Copy this link:",url);
- if(!navigator.clipboard){manual();return}
- navigator.clipboard.writeText(url).then(()=>{$("share").textContent="Copied!";setTimeout(()=>$("share").textContent="Copy link",2000)},manual);
-});
-function openShared(){
- if(!location.hash.startsWith("#s=")||!window.TERMS)return;
- try{
-  const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(3)),c=>c.charCodeAt(0))));
-  history.replaceState(null,"",location.href.split("#")[0]);
-  if(!(window.TERMS[x.y]||[]).includes(x.s)){$("msg").textContent="The semester in that link isn't available.";return}
-  restore={p:x.p,l:x.l,link:x};$("yr").value=x.y;$("sem").value=x.s;pick();
- }catch(e){$("msg").textContent="That link is incomplete or damaged."}
-}
-openShared();
-window.addEventListener("hashchange",openShared);
-["q","open"].forEach(id=>$(id).addEventListener("input",render));
-$("dep").addEventListener("click",e=>{const b=e.target.closest(".d");if(!b)return;if(b.dataset.c)document.querySelectorAll(".d.on").forEach(x=>x.classList.remove("on"));else b.classList.toggle("on");render();});
-</script>
-<script>
-(()=>{
- const root=document.documentElement,btn=document.getElementById("theme");
- const dark=()=>root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
- const label=()=>btn.textContent=dark()?"Light theme":"Dark theme";
- btn.addEventListener("click",()=>{root.dataset.theme=dark()?"light":"dark";try{localStorage.setItem("theme",root.dataset.theme)}catch(e){}label()});
- label();
-})();
-</script>
+  <button type="button" id="theme">Light theme</button>
+  <h1 id="head">Class schedule</h1>
+  <p class="sub">
+    Greenville Technical College · Sun–Sat, grouped by the hour each class starts;
+    classes with no set meeting time are in the Online column
+  </p>
+
+  <!-- Step 1: choose what to look at. Nothing else shows until these are set. -->
+  <div class="bar">
+    <select id="yr" aria-label="Year">
+      <option value="">Year</option>
+    </select>
+
+    <select id="sem" aria-label="Semester" disabled>
+      <option value="">Semester</option>
+    </select>
+
+    <span class="control-label">Program</span>
+    <details id="prog" class="multi off">
+      <summary tabindex="-1">Select one</summary>
+      <div class="choices"></div>
+    </details>
+
+    <span class="control-label">Location</span>
+    <select id="loc" aria-label="Location" style="max-width:100%" disabled>
+      <option value="">Select one</option>
+    </select>
+
+    <span class="hint" id="msg">Choose a year and semester.</span>
+  </div>
+
+  <!-- Step 2: the schedule itself (hidden until a choice is made) -->
+  <div id="app" hidden>
+
+    <div class="people">
+      <h2>
+        People
+        <span class="hint">
+          Add names, then tap a class to assign them.
+          Select names to show only their classes. Saved in this browser.
+        </span>
+      </h2>
+      <div class="add-person">
+        <input type="text" id="person-name" placeholder="Add a name" maxlength="20">
+        <button id="add-person-button">Add</button>
+      </div>
+      <div class="person-list" id="person-list"></div>
+    </div>
+
+    <div class="bar">
+      <input type="search" id="search" placeholder="Search course, title, section">
+      <label><input type="checkbox" id="open-only"> Open seats only</label>
+      <button type="button" id="share">Copy link</button>
+    </div>
+
+    <div class="departments" id="departments"></div>
+    <p class="count" id="count"></p>
+
+    <div class="grid-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+            <th>Online</th>
+          </tr>
+        </thead>
+        <tbody id="grid"></tbody>
+      </table>
+    </div>
+
+    <div id="details">Tap a class for details.</div>
+
+    <p class="note">
+      <span id="last-checked"></span>
+      Seats and times may change; confirm in Self-Service before registering.
+      Online classes never count as overlapping.
+    </p>
+  </div>
+
+  <!-- Which years and semesters exist (written by make_grid.py) -->
+  <script src="data/terms.js"></script>
+
+  <script>
+    // ================================================================
+    // 1. SETTINGS
+    // ================================================================
+
+    // Each meeting day is one letter. "O" is the Online column.
+    const DAY_LETTERS = "UMTWRFSO";
+    const DAY_NAMES = {
+      U: "Sun", M: "Mon", T: "Tue", W: "Wed", R: "Thu", F: "Fri", S: "Sat", O: "Online",
+    };
+
+    const SEMESTERS = ["spring", "summer", "fall"];
+
+    // Department colors (hue, 0-360). Other departments get a color from their name.
+    const DEPARTMENT_HUES = {
+      AMT: 15, COL: 45, ECE: 285, EEM: 150, EET: 335, IMT: 190, MFG: 240, MTT: 90,
+    };
+
+    // Colors for groups of overlapping classes, and for people
+    const OVERLAP_HUES = [0, 28, 52, 135, 185, 225, 275, 325];
+    const PERSON_HUES = [0, 30, 210, 280, 150, 330, 50, 180];
+    const PERSON_SYMBOLS = ["●", "▲", "■", "◆", "★", "✚", "♥", "♠"];
+
+    // How often an open page checks for newer scraper results
+    const REFRESH_EVERY_MS = 5 * 60 * 1000;
+
+    // Names used to save things in this browser
+    const SAVE_PEOPLE = "cmiP";
+    const SAVE_SELECTION = "cmiSel";
+    const SAVE_THEME = "theme";
+
+
+    // ================================================================
+    // 2. STATE (what the page currently knows)
+    // ================================================================
+
+    let term = "";                // chosen semester, like "2027-spring"
+    let semesterData = null;      // everything loaded for that semester
+    let pendingSelection = null;  // choices to re-apply once a semester finishes loading
+
+    let titles = {};              // course code -> title
+    let meetings = [];            // one entry per class meeting day in the current view
+    let sectionMeetings = {};     // "EEM 118|C01" -> all meetings of that section
+    let overlaps = {};            // "EEM 118|C01" -> details if it overlaps another of a person's classes
+
+    let firstHour = 8;            // top and bottom rows of the grid
+    let lastHour = 17;
+
+    let selectedCourse = null;    // class whose details are open
+    let selectedSection = null;
+
+    let people = [];              // [{ id, name, k, h, sym }]
+    let assignments = {};         // "2027-spring|EEM 118|C01" -> [person ids]
+    let nextPersonId = 0;
+    const filteredPeople = new Set(); // people whose classes are the only ones shown
+
+
+    // ================================================================
+    // 3. SMALL HELPERS
+    // ================================================================
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function escapeHtml(text) {
+      const replacements = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+      return text.replace(/[&<>"]/g, (character) => replacements[character]);
+    }
+
+    // "0830" -> 510 (minutes after midnight)
+    function minutesFromClock(text) {
+      return Number(text.slice(0, 2)) * 60 + Number(text.slice(2));
+    }
+
+    // 510 -> "8:30" or "8:30 AM"
+    function formatClock(minutes, withAmPm) {
+      const hour = Math.floor(minutes / 60);
+      const minute = String(minutes % 60).padStart(2, "0");
+      const suffix = withAmPm ? (hour < 12 ? " AM" : " PM") : "";
+      return (hour % 12 || 12) + ":" + minute + suffix;
+    }
+
+    // "8:00–11:00 AM", or "10:00 AM–1:00 PM" when it crosses noon
+    function formatRange(start, end) {
+      const sameHalfOfDay = (start < 720) === (end < 720);
+      return sameHalfOfDay
+        ? formatClock(start) + "–" + formatClock(end, true)
+        : formatClock(start, true) + "–" + formatClock(end, true);
+    }
+
+    // "EEM 118" -> "EEM"
+    function departmentOf(course) {
+      return course.split(" ")[0];
+    }
+
+    function departmentHue(department) {
+      if (!(department in DEPARTMENT_HUES)) {
+        let hash = 0;
+        for (const letter of department) hash = hash * 31 + letter.charCodeAt(0);
+        DEPARTMENT_HUES[department] = hash % 360;
+      }
+      return DEPARTMENT_HUES[department];
+    }
+
+    function sectionKey(course, section) {
+      return course + "|" + section;
+    }
+
+    // Key used to store who is assigned to a section in the chosen semester
+    function assignmentKey(course, section) {
+      return term + "|" + sectionKey(course, section);
+    }
+
+    function peopleAssignedTo(course, section) {
+      return assignments[assignmentKey(course, section)] || [];
+    }
+
+    function personColor(person) {
+      return "hsl(" + person.h + " 70% 50%)";
+    }
+
+
+    // ================================================================
+    // 4. READING THE SCRAPER'S DATA
+    // ================================================================
+
+    // The scraper writes one text line per section:
+    //   "EEM 118|C01|M 0800-1100 20270111-20270503,W 0800-1100 ...|3/20/0|Location|Program A;Program B"
+    //   course | section | meetings | available/capacity/waitlisted | location | programs
+    function readRow(row) {
+      const [course, section, times, seats, location, programs] = row.split("|");
+      const [available, capacity, waitlisted] = seats.split("/").map(Number);
+      return {
+        course, section, times, available, capacity, waitlisted,
+        location,
+        programs: programs ? programs.split(";") : [],
+      };
+    }
+
+    // Turns one line into a meeting entry for each day the section meets
+    function meetingsFromRow(row) {
+      const info = readRow(row);
+      const list = [];
+
+      for (const part of info.times.split(",")) {
+        const [days, clock, dates] = part.split(" ");
+        const [startText, endText] = clock.split("-");
+        const [firstDate, lastDate] = (dates || "").split("-").map(Number);
+
+        for (const day of days) {
+          list.push({
+            course: info.course,
+            section: info.section,
+            title: titles[info.course],
+            day,
+            start: minutesFromClock(startText),
+            end: minutesFromClock(endText),
+            firstDate: firstDate || 0,           // dates are YYYYMMDD; 0 and 99999999
+            lastDate: lastDate || 99999999,      // mean "unknown", so they never block an overlap
+            available: info.available,
+            capacity: info.capacity,
+            waitlisted: info.waitlisted,
+          });
+        }
+      }
+      return list;
+    }
+
+    function buildMeetings(rows) {
+      meetings = rows.flatMap(meetingsFromRow);
+    }
+
+
+    // ================================================================
+    // 5. TIME OVERLAPS
+    // Classes that overlap for the same person share a color.
+    // Online classes never overlap, and classes in different
+    // parts of the semester (different dates) don't either.
+    // ================================================================
+
+    function meetingListsOverlap(listA, listB) {
+      return listA.some((a) => listB.some((b) =>
+        a.day === b.day &&
+        a.day !== "O" &&
+        a.start < b.end && b.start < a.end &&
+        a.firstDate <= b.lastDate && b.firstDate <= a.lastDate
+      ));
+    }
+
+    function findOverlaps() {
+      overlaps = {};
+
+      // Section keys assigned to each person this semester
+      const sectionsByPerson = {};
+      for (const key in assignments) {
+        if (!key.startsWith(term + "|")) continue;
+        for (const personId of assignments[key]) {
+          (sectionsByPerson[personId] ||= []).push(key.slice(term.length + 1));
+        }
+      }
+
+      // Find every pair of overlapping sections. Sections that overlap
+      // (directly or through a third class) are joined into one group.
+      const neighbors = {};   // section key -> [[other section key, person name], ...]
+      const groupOf = {};
+      const groupRoot = (key) => {
+        if (groupOf[key] === undefined) groupOf[key] = key;
+        if (groupOf[key] !== key) groupOf[key] = groupRoot(groupOf[key]);
+        return groupOf[key];
+      };
+
+      for (const personId in sectionsByPerson) {
+        const keys = sectionsByPerson[personId];
+        const person = people.find((p) => p.id == personId);
+        const name = person ? person.name : "";
+
+        for (let i = 0; i < keys.length; i++) {
+          for (let j = i + 1; j < keys.length; j++) {
+            const a = sectionMeetings[keys[i]];
+            const b = sectionMeetings[keys[j]];
+            if (!a || !b || !meetingListsOverlap(a, b)) continue;
+
+            groupOf[groupRoot(keys[i])] = groupRoot(keys[j]);
+            (neighbors[keys[i]] ||= []).push([keys[j], name]);
+            (neighbors[keys[j]] ||= []).push([keys[i], name]);
+          }
+        }
+      }
+
+      // Give each group its own color
+      const groups = [...new Set(Object.keys(neighbors).map(groupRoot))].sort();
+      const label = (key) => key.replace("|", " ");
+
+      for (const key in neighbors) {
+        overlaps[key] = {
+          hue: OVERLAP_HUES[groups.indexOf(groupRoot(key)) % OVERLAP_HUES.length],
+          codes: [...new Set(neighbors[key].map(([other]) => label(other)))],
+          text: neighbors[key]
+            .map(([other, name]) => label(other) + " (" + escapeHtml(name) + ")")
+            .join(", "),
+        };
+      }
+    }
+
+
+    // ================================================================
+    // 6. PEOPLE (names, class assignments, saving)
+    // ================================================================
+
+    function loadPeople() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SAVE_PEOPLE) || "null");
+        if (saved) {
+          people = saved.P || [];
+          assignments = saved.A || {};
+        }
+      } catch (error) {}
+
+      // The first version of this page saved assignments without a semester.
+      // Those belong to Spring 2027.
+      for (const key in assignments) {
+        if (key.split("|").length === 2) {
+          assignments["2027-spring|" + key] = assignments[key];
+          delete assignments[key];
+        }
+      }
+      nextPersonId = Math.max(0, ...people.map((p) => p.id));
+    }
+
+    function savePeople() {
+      try {
+        localStorage.setItem(SAVE_PEOPLE, JSON.stringify({ P: people, A: assignments }));
+      } catch (error) {}
+    }
+
+    function newPerson(name, colorNumber) {
+      const color = Math.abs(parseInt(colorNumber) || 0) % 8;
+      const person = {
+        id: ++nextPersonId,
+        name: String(name),
+        k: color,
+        h: PERSON_HUES[color],
+        sym: PERSON_SYMBOLS[color],
+      };
+      people.push(person);
+      return person;
+    }
+
+    function addPerson() {
+      const name = $("person-name").value.trim();
+      if (!name) return;
+
+      // Use the first color nobody has taken yet
+      const used = people.map((p) => p.k);
+      const free = [0, 1, 2, 3, 4, 5, 6, 7].find((k) => !used.includes(k));
+      newPerson(name, free === undefined ? people.length % 8 : free);
+
+      $("person-name").value = "";
+      savePeople();
+      refreshAfterPeopleChange();
+    }
+
+    function removePerson(id) {
+      people = people.filter((p) => p.id !== id);
+      for (const key in assignments) {
+        assignments[key] = assignments[key].filter((personId) => personId !== id);
+        if (!assignments[key].length) delete assignments[key];
+      }
+      savePeople();
+      refreshAfterPeopleChange();
+
+      if (filteredPeople.delete(id)) {
+        drawPeople();
+        applyFilters();
+      }
+    }
+
+    // Assign the person to the open class, or take them off if already assigned
+    function toggleAssignment(personId) {
+      const key = assignmentKey(selectedCourse, selectedSection);
+      const list = assignments[key] || (assignments[key] = []);
+      const position = list.indexOf(personId);
+
+      if (position < 0) list.push(personId);
+      else list.splice(position, 1);
+      if (!list.length) delete assignments[key];
+
+      savePeople();
+      refreshAfterPeopleChange();
+    }
+
+    function refreshAfterPeopleChange() {
+      drawPeople();
+      drawDetails();
+      drawGrid();
+    }
+
+    function classCountFor(personId) {
+      return Object.keys(assignments)
+        .filter((key) => key.startsWith(term + "|") && assignments[key].includes(personId))
+        .length;
+    }
+
+    // Weekly time in class for everything a person is assigned to this semester
+    function weeklyHoursFor(personId) {
+      let minutes = 0;
+      for (const key in assignments) {
+        if (!key.startsWith(term + "|") || !assignments[key].includes(personId)) continue;
+        for (const meeting of sectionMeetings[key.slice(term.length + 1)] || []) {
+          minutes += meeting.end - meeting.start;
+        }
+      }
+      return Number((minutes / 60).toFixed(1));
+    }
+
+    function drawPeople() {
+      $("person-list").innerHTML = people.map((person) => {
+        const count = classCountFor(person.id);
+        const on = filteredPeople.has(person.id);
+        return `
+          <span class="person${on ? " on" : ""}" style="--person:${personColor(person)}">
+            <button data-person="${person.id}" aria-pressed="${on}">
+              <b>${person.sym}</b> ${escapeHtml(person.name)}
+              <span class="hint">${count} ${count === 1 ? "class" : "classes"} · ${weeklyHoursFor(person.id)} hrs/wk</span>
+            </button>
+            <button data-remove="${person.id}" aria-label="Remove ${escapeHtml(person.name)}">×</button>
+          </span>`;
+      }).join("");
+    }
+
+    // Small colored symbols on a class for each person assigned to it
+    function markersHtml(course, section) {
+      const assigned = people.filter((p) => peopleAssignedTo(course, section).includes(p.id));
+      if (!assigned.length) return "";
+      const symbols = assigned
+        .map((p) => `<em style="color:${personColor(p)}">${p.sym}</em>`)
+        .join("");
+      return `<i class="markers">${symbols}</i>`;
+    }
+
+
+    // ================================================================
+    // 7. DRAWING THE GRID AND THE DETAILS PANEL
+    // ================================================================
+
+    function chipHtml(meeting) {
+      const key = sectionKey(meeting.course, meeting.section);
+      const overlap = overlaps[key];
+      const isSelected = selectedCourse === meeting.course && selectedSection === meeting.section;
+
+      const classes = ["chip"];
+      if (meeting.available < 1) classes.push("full");
+      if (isSelected) classes.push("selected");
+      if (overlap) classes.push("overlap");
+
+      const style = "--hue:" + departmentHue(departmentOf(meeting.course)) +
+        (overlap ? ";--overlap:hsl(" + overlap.hue + " 85% 55%)" : "");
+      const when = meeting.day === "O" ? "Online" : formatRange(meeting.start, meeting.end);
+
+      return `
+        <button class="${classes.join(" ")}" style="${style}" data-key="${key}">
+          <b>${meeting.course} ${meeting.section}</b>
+          <span>${when}</span>
+          <span class="line">Available ${meeting.available} · Current ${meeting.capacity - meeting.available}</span>
+          <span class="line">Total ${meeting.capacity} · Waitlisted ${meeting.waitlisted}</span>
+          ${overlap ? `<span class="line overlap-note">⚠ Overlaps ${overlap.codes.join(", ")}</span>` : ""}
+          ${markersHtml(meeting.course, meeting.section)}
+        </button>`;
+    }
+
+    function drawGrid() {
+      findOverlaps();
+
+      // Apply the search box, department buttons, open-seats box, and person filter
+      const searchText = $("search").value.trim().toLowerCase();
+      const departments = [...document.querySelectorAll(".department.on")].map((b) => b.dataset.department);
+      const openOnly = $("open-only").checked;
+
+      const shown = meetings.filter((m) =>
+        (!filteredPeople.size || peopleAssignedTo(m.course, m.section).some((id) => filteredPeople.has(id))) &&
+        (!departments.length || departments.includes(departmentOf(m.course))) &&
+        (!openOnly || m.available > 0) &&
+        (!searchText || (m.course + " " + m.section + " " + (m.title || "")).toLowerCase().includes(searchText))
+      );
+      shown.sort((a, b) =>
+        a.start - b.start || a.course.localeCompare(b.course) || a.section.localeCompare(b.section));
+
+      const sectionCount = new Set(shown.map((m) => sectionKey(m.course, m.section))).size;
+      $("count").textContent = sectionCount + " sections shown";
+
+      // One row per hour, one column per day
+      let html = "";
+      for (let hour = firstHour; hour <= lastHour; hour++) {
+        html += `<tr><td class="hour">${formatClock(hour * 60, true).replace(":00", "")}</td>`;
+
+        for (const day of DAY_LETTERS) {
+          if (day === "O") {
+            // The Online column is a single tall cell beside all the hour rows
+            if (hour === firstHour) {
+              const chips = shown.filter((m) => m.day === "O").map(chipHtml).join("");
+              html += `<td class="online" rowspan="${lastHour - firstHour + 1}">` +
+                      `<div class="online-scroll">${chips}</div></td>`;
+            }
+            continue;
+          }
+          const chips = shown
+            .filter((m) => m.day === day && Math.floor(m.start / 60) === hour)
+            .map(chipHtml)
+            .join("");
+          html += `<td>${chips}</td>`;
+        }
+        html += "</tr>";
+      }
+      $("grid").innerHTML = html;
+    }
+
+    function drawDetails() {
+      if (!selectedCourse) return;
+
+      const mine = meetings.filter((m) => m.course === selectedCourse && m.section === selectedSection);
+      const first = mine[0];
+      const key = sectionKey(selectedCourse, selectedSection);
+      const assigned = peopleAssignedTo(selectedCourse, selectedSection);
+
+      // Group days that share a time: "Mon, Wed 8:00–11:00 AM"
+      const daysByTime = {};
+      for (const m of mine) {
+        const time = formatRange(m.start, m.end);
+        (daysByTime[time] ||= []).push(DAY_NAMES[m.day]);
+      }
+      const schedule = Object.entries(daysByTime)
+        .map(([time, days]) => days[0] === "Online" ? "Online (no set meeting time)" : days.join(", ") + " " + time)
+        .join("; ");
+
+      const overlapNote = overlaps[key]
+        ? `<div class="overlap-note">⚠ Time overlap: ${overlaps[key].text}</div>`
+        : "";
+
+      const assignButtons = people.length
+        ? people.map((p) => `
+            <button class="assign${assigned.includes(p.id) ? " on" : ""}" data-assign="${p.id}"
+                    style="--person:${personColor(p)}">${p.sym} ${escapeHtml(p.name)}</button>`).join("")
+        : '<span class="hint">Add a name above to assign people to this class.</span>';
+
+      $("details").innerHTML = `
+        <b>${selectedCourse} ${selectedSection}</b> · ${escapeHtml(first.title || "")}<br>
+        ${schedule}<br>
+        Available ${first.available} · Current ${first.capacity - first.available} ·
+        Total ${first.capacity} · Waitlisted ${first.waitlisted}
+        ${overlapNote}
+        <div class="assign-list">${assignButtons}</div>`;
+    }
+
+    function clearSelectedClass() {
+      selectedCourse = selectedSection = null;
+      $("details").textContent = "Tap a class for details.";
+    }
+
+
+    // ================================================================
+    // 8. THE CHOOSERS: year, semester, program, location
+    // ================================================================
+
+    // Fills a drop-down. The first choice stays "Select one", followed by "Show all".
+    function fillSelect(id, values) {
+      const select = $(id);
+      const names = [...new Set(values.filter(Boolean))].sort();
+
+      select.length = 1;
+      if (names.length) select.add(new Option("Show all", "*"));
+      for (const name of names) select.add(new Option(name, name));
+
+      select.disabled = !names.length;
+      select.value = "";
+    }
+
+    // Only offer semesters that exist in the scraped data for the chosen year
+    function fillSemesters() {
+      const year = $("yr").value;
+      const select = $("sem");
+      const available = (window.TERMS || {})[year] || [];
+
+      select.length = 1;
+      for (const name of SEMESTERS.filter((s) => available.includes(s))) {
+        select.add(new Option(name[0].toUpperCase() + name.slice(1), name));
+      }
+      select.disabled = !year;
+      select.value = "";
+    }
+
+    // The program list is a set of check boxes ("*" is Show all)
+    function selectedPrograms() {
+      return [...$("prog").querySelectorAll("input:checked")].map((box) => box.value);
+    }
+
+    function updateProgramLabel() {
+      const chosen = selectedPrograms();
+      let text;
+      if (!chosen.length) text = "Select one";
+      else if (chosen.includes("*")) text = "Show all";
+      else if (chosen.length === 1) text = chosen[0];
+      else text = chosen.length + " programs";
+      $("prog").querySelector("summary").textContent = text;
+    }
+
+    function fillPrograms(values) {
+      const box = $("prog");
+      const names = [...new Set(values.filter(Boolean))].sort();
+      const choices = names.length ? ["*", ...names] : [];
+
+      box.querySelector(".choices").replaceChildren(...choices.map((value) => {
+        const label = document.createElement("label");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = value;
+        label.append(checkbox, value === "*" ? "Show all" : value);
+        return label;
+      }));
+
+      box.open = false;
+      box.classList.toggle("off", !names.length);
+      box.querySelector("summary").tabIndex = names.length ? 0 : -1;
+      updateProgramLabel();
+    }
+
+    // "Show all" and individual programs can't both be checked
+    function onProgramBoxChanged(event) {
+      const box = event.target;
+      if (box.type === "checkbox" && box.checked) {
+        const showAll = $("prog").querySelector('input[value="*"]');
+        if (box.value === "*") {
+          $("prog").querySelectorAll("input").forEach((other) => { if (other !== box) other.checked = false; });
+        } else {
+          showAll.checked = false;
+        }
+      }
+      updateProgramLabel();
+    }
+
+
+    // ================================================================
+    // 9. LOADING A SEMESTER AND APPLYING THE CHOICES
+    // ================================================================
+
+    // Loads data/<term>.js (the extra number skips the browser's cached copy)
+    function loadSemesterFile(termKey, onLoaded, onFailed) {
+      const script = document.createElement("script");
+      script.src = "data/" + termKey + ".js?v=" + Date.now();
+      script.onload = () => { script.remove(); onLoaded(); };
+      script.onerror = () => { script.remove(); onFailed(); };
+      document.body.appendChild(script);
+    }
+
+    // Year or semester changed
+    function onSemesterChosen() {
+      const year = $("yr").value;
+      const semester = $("sem").value;
+      const ready = year && semester;
+
+      filteredPeople.clear();
+      drawPeople();
+      fillPrograms([]);
+      fillSelect("loc", []);
+
+      term = ready ? year + "-" + semester : "";
+      clearSelectedClass();
+      $("app").hidden = true;
+      $("head").textContent = "Class schedule" +
+        (ready ? " · " + $("sem").selectedOptions[0].text + " " + year : "");
+
+      if (!ready) {
+        $("msg").textContent = "Choose a year and semester.";
+        return;
+      }
+      if (!((window.TERMS[year] || []).includes(semester))) {
+        $("msg").textContent = "No classes for that semester.";
+        return;
+      }
+
+      $("msg").textContent = "Loading…";
+      const wanted = term;
+      loadSemesterFile(
+        wanted,
+        () => { if (term === wanted) showSemester(window.GRID); },
+        () => { $("msg").textContent = "Could not load that semester. Run the scraper again."; }
+      );
+    }
+
+    // The semester's data has arrived: fill the program and location lists
+    function showSemester(data) {
+      semesterData = data;
+      titles = data.T;
+
+      sectionMeetings = {};
+      for (const row of data.D) {
+        const list = meetingsFromRow(row);
+        if (list.length) sectionMeetings[sectionKey(list[0].course, list[0].section)] = list;
+      }
+
+      fillSelect("loc", data.D.map((row) => readRow(row).location));
+      fillPrograms(data.D.flatMap((row) => readRow(row).programs));
+      $("msg").textContent = "Choose a program or location, or Show all.";
+
+      // Re-apply remembered choices (last visit, a shared link, or a data refresh)
+      if (pendingSelection) {
+        const pending = pendingSelection;
+        pendingSelection = null;
+
+        $("prog").querySelectorAll("input").forEach((box) => {
+          box.checked = (pending.p || []).includes(box.value);
+        });
+        updateProgramLabel();
+        $("loc").value = pending.l || "";
+        if ($("loc").selectedIndex < 0) $("loc").value = "";
+
+        const link = pending.link;
+        if (link) applySharedPeople(link);
+        applyFilters();
+
+        if (link) {
+          $("search").value = link.q;
+          $("open-only").checked = !!link.o;
+          document.querySelectorAll(".department").forEach((button) => {
+            button.classList.toggle("on", link.d.includes(button.dataset.department));
+          });
+          drawPeople();
+          drawGrid();
+          rememberSelection();
+        }
+      }
+    }
+
+    // Program, location, or person filter changed: pick which sections to show
+    function applyFilters() {
+      const programs = selectedPrograms();
+      const location = $("loc").value;
+
+      clearSelectedClass();
+      $("app").hidden = true;
+
+      if (!filteredPeople.size && !programs.length && !location) {
+        $("msg").textContent = "Choose a program or location, or Show all.";
+        return;
+      }
+
+      // Choosing a person shows all of their classes, whatever the program or location
+      const rows = filteredPeople.size ? semesterData.D : semesterData.D.filter((row) => {
+        const info = readRow(row);
+        const locationOk = !location || location === "*" || info.location === location;
+        const programOk = !programs.length || programs.includes("*") ||
+                          info.programs.some((name) => programs.includes(name));
+        return locationOk && programOk;
+      });
+
+      if (!rows.length) {
+        $("msg").textContent = "No classes match that program and location.";
+        return;
+      }
+
+      buildMeetings(rows);
+      drawPeople();
+
+      // Grid rows run from the earliest to the latest start hour (online classes have none)
+      const hours = meetings.filter((m) => m.day !== "O").map((m) => Math.floor(m.start / 60));
+      firstHour = hours.length ? Math.min(...hours) : 8;
+      lastHour = hours.length ? Math.max(...hours) : 12;
+
+      // One button per department in the current view
+      const departments = [...new Set(rows.map((row) => departmentOf(readRow(row).course)))].sort();
+      $("departments").innerHTML = departments.map((department) =>
+        `<button class="department" data-department="${department}" style="--hue:${departmentHue(department)}">${department}</button>`
+      ).join("") + '<button class="department clear" data-clear="1">Clear</button>';
+
+      $("last-checked").textContent =
+        "Last checked: " + new Date(semesterData.updated).toLocaleString() + ".";
+      $("app").hidden = false;
+      $("msg").textContent = "";
+      drawGrid();
+    }
+
+    // Quietly picks up newer scraper results while the page stays open
+    function refreshData() {
+      if (!semesterData || !term || document.hidden) return;
+
+      const wanted = term;
+      loadSemesterFile(
+        wanted,
+        () => {
+          if (term === wanted && window.GRID.updated !== semesterData.updated) {
+            pendingSelection = { p: selectedPrograms(), l: $("loc").value };
+            showSemester(window.GRID);
+          }
+        },
+        () => {}
+      );
+    }
+
+
+    // ================================================================
+    // 10. REMEMBERING THE LAST CHOICES
+    // ================================================================
+
+    function rememberSelection() {
+      pendingSelection = null; // the person changed something, so drop any older plan
+      try {
+        localStorage.setItem(SAVE_SELECTION, JSON.stringify({
+          y: $("yr").value,
+          s: $("sem").value,
+          p: selectedPrograms(),
+          l: $("loc").value,
+        }));
+      } catch (error) {}
+    }
+
+    // On opening the page, go back to where the person left off
+    function restoreLastSelection() {
+      try { pendingSelection = JSON.parse(localStorage.getItem(SAVE_SELECTION)); } catch (error) {}
+      if (!pendingSelection || !window.TERMS || location.hash.startsWith("#s=")) return;
+
+      $("yr").value = pendingSelection.y;
+      fillSemesters();
+      $("sem").value = pendingSelection.s;
+
+      if ($("yr").selectedIndex < 0 || $("sem").selectedIndex < 0) {
+        $("yr").value = $("sem").value = "";   // that year or semester no longer exists
+        pendingSelection = null;
+      } else {
+        onSemesterChosen();
+      }
+    }
+
+
+    // ================================================================
+    // 11. SHARE LINKS
+    // Everything about the current view is packed into the part of the
+    // address after "#". It never goes to a server.
+    // ================================================================
+
+    function buildShareLink() {
+      const ids = people.map((p) => p.id);
+
+      // Assignments use positions in the people list so they survive moving between browsers
+      const assigned = {};
+      for (const key in assignments) {
+        if (key.startsWith(term + "|")) {
+          assigned[key.slice(term.length + 1)] = assignments[key].map((id) => ids.indexOf(id));
+        }
+      }
+
+      const setup = {
+        y: $("yr").value,
+        s: $("sem").value,
+        p: selectedPrograms(),
+        l: $("loc").value,
+        q: $("search").value,
+        o: $("open-only").checked,
+        d: [...document.querySelectorAll(".department.on")].map((b) => b.dataset.department),
+        n: people.map((p) => [p.name, p.k]),
+        a: assigned,
+        f: [...filteredPeople].map((id) => ids.indexOf(id)),
+      };
+
+      const bytes = new TextEncoder().encode(JSON.stringify(setup));
+      const text = Array.from(bytes, (byte) => String.fromCharCode(byte)).join("");
+      return location.href.split("#")[0] + "#s=" + btoa(text);
+    }
+
+    // Adds the link's people (matched by name) and their assignments for this semester
+    function applySharedPeople(setup) {
+      const ids = setup.n.map(([name, color]) => {
+        const existing = people.find((p) => p.name === String(name));
+        return (existing || newPerson(name, color)).id;
+      });
+
+      const mine = {};
+      for (const key in assignments) {
+        if (key.startsWith(term + "|")) mine[key] = assignments[key];
+      }
+      const theirs = {};
+      for (const section in setup.a) {
+        const list = setup.a[section].map((index) => ids[index]).filter(Boolean);
+        if (list.length) theirs[term + "|" + section] = list;
+      }
+
+      const describe = (all) => Object.keys(all).sort()
+        .map((key) => key + ":" + [...all[key]].sort()).join(";");
+      const noneYet = !Object.keys(mine).length;
+      const same = describe(mine) === describe(theirs);
+
+      // Ask before replacing assignments the person already made
+      if (noneYet || same || confirm("Replace your class assignments for this semester with the ones in the link?")) {
+        for (const key in mine) delete assignments[key];
+        Object.assign(assignments, theirs);
+      }
+
+      setup.f.forEach((index) => { if (ids[index]) filteredPeople.add(ids[index]); });
+      savePeople();
+    }
+
+    function openSharedLink() {
+      if (!location.hash.startsWith("#s=") || !window.TERMS) return;
+
+      try {
+        const text = atob(location.hash.slice(3));
+        const setup = JSON.parse(new TextDecoder().decode(Uint8Array.from(text, (c) => c.charCodeAt(0))));
+        history.replaceState(null, "", location.href.split("#")[0]);  // so a refresh doesn't redo it
+
+        if (!((window.TERMS[setup.y] || []).includes(setup.s))) {
+          $("msg").textContent = "The semester in that link isn't available.";
+          return;
+        }
+
+        pendingSelection = { p: setup.p, l: setup.l, link: setup };
+        $("yr").value = setup.y;
+        fillSemesters();
+        $("sem").value = setup.s;
+        onSemesterChosen();
+      } catch (error) {
+        $("msg").textContent = "That link is incomplete or damaged.";
+      }
+    }
+
+    function copyShareLink() {
+      const url = buildShareLink();
+      const askManually = () => prompt("Copy this link:", url);
+
+      if (!navigator.clipboard) { askManually(); return; }
+      navigator.clipboard.writeText(url).then(() => {
+        $("share").textContent = "Copied!";
+        setTimeout(() => { $("share").textContent = "Copy link"; }, 2000);
+      }, askManually);
+    }
+
+
+    // ================================================================
+    // 12. LIGHT / DARK BUTTON
+    // ================================================================
+
+    function setUpThemeButton() {
+      const root = document.documentElement;
+      const button = $("theme");
+
+      const isDark = () => root.dataset.theme
+        ? root.dataset.theme === "dark"
+        : matchMedia("(prefers-color-scheme: dark)").matches;
+      const showLabel = () => { button.textContent = isDark() ? "Light theme" : "Dark theme"; };
+
+      button.addEventListener("click", () => {
+        root.dataset.theme = isDark() ? "light" : "dark";
+        try { localStorage.setItem(SAVE_THEME, root.dataset.theme); } catch (error) {}
+        showLabel();
+      });
+      showLabel();
+    }
+
+
+    // ================================================================
+    // 13. START UP
+    // ================================================================
+
+    // Years come from the scraper's data
+    if (window.TERMS) {
+      Object.keys(window.TERMS).sort().forEach((year) => $("yr").add(new Option(year, year)));
+    } else {
+      $("msg").textContent = "No data found. Run the scraper first.";
+    }
+
+    // Year, semester, program, and location choosers
+    $("prog").addEventListener("change", onProgramBoxChanged);
+    document.addEventListener("click", (event) => {
+      if (!$("prog").contains(event.target)) $("prog").open = false;   // close the list when clicking elsewhere
+    });
+    $("yr").addEventListener("change", fillSemesters);
+    $("yr").addEventListener("change", onSemesterChosen);
+    $("sem").addEventListener("change", onSemesterChosen);
+    $("prog").addEventListener("change", applyFilters);
+    $("loc").addEventListener("change", applyFilters);
+    for (const id of ["yr", "sem", "prog", "loc"]) $(id).addEventListener("change", rememberSelection);
+
+    // Search, open seats, and department buttons
+    $("search").addEventListener("input", drawGrid);
+    $("open-only").addEventListener("input", drawGrid);
+    $("departments").addEventListener("click", (event) => {
+      const button = event.target.closest(".department");
+      if (!button) return;
+      if (button.dataset.clear) {
+        document.querySelectorAll(".department.on").forEach((b) => b.classList.remove("on"));
+      } else {
+        button.classList.toggle("on");
+      }
+      drawGrid();
+    });
+
+    // Clicking a class opens its details
+    $("grid").addEventListener("click", (event) => {
+      const chip = event.target.closest(".chip");
+      if (!chip) return;
+      [selectedCourse, selectedSection] = chip.dataset.key.split("|");
+      drawDetails();
+      drawGrid();
+    });
+
+    // People: add, show only their classes, remove
+    $("add-person-button").addEventListener("click", addPerson);
+    $("person-name").addEventListener("keydown", (event) => { if (event.key === "Enter") addPerson(); });
+    $("person-list").addEventListener("click", (event) => {
+      const nameButton = event.target.closest("[data-person]");
+      if (nameButton) {
+        const id = Number(nameButton.dataset.person);
+        if (filteredPeople.has(id)) filteredPeople.delete(id);
+        else filteredPeople.add(id);
+        applyFilters();
+        drawPeople();
+        return;
+      }
+      const removeButton = event.target.closest("[data-remove]");
+      if (removeButton) removePerson(Number(removeButton.dataset.remove));
+    });
+    $("details").addEventListener("click", (event) => {
+      const button = event.target.closest(".assign");
+      if (button) toggleAssignment(Number(button.dataset.assign));
+    });
+
+    // Share links, theme, and keeping the data fresh
+    $("share").addEventListener("click", copyShareLink);
+    window.addEventListener("hashchange", openSharedLink);
+    setInterval(refreshData, REFRESH_EVERY_MS);
+    document.addEventListener("visibilitychange", refreshData);
+    setUpThemeButton();
+
+    // Begin with nothing chosen, then restore the last visit or open a shared link
+    $("yr").value = $("sem").value = "";
+    loadPeople();
+    restoreLastSelection();
+    drawPeople();
+    openSharedLink();
+  </script>
 </body>
 </html>

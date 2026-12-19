@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 DB_FILE = sys.argv[1] if len(sys.argv) > 1 else "/out/courses.db"
 OUT_DIR = sys.argv[2] if len(sys.argv) > 2 else "/out/html/data"
-DAYS = {"Mon": "M", "Tue": "T", "Wed": "W", "Thu": "R"}
+DAYS = {"Sun": "U", "Mon": "M", "Tue": "T", "Wed": "W", "Thu": "R", "Fri": "F", "Sat": "S"}
 
 
 def season(month):
@@ -40,13 +40,16 @@ for row in db.execute("SELECT * FROM courses"):
             span = tuple(datetime.strptime(d, "%m/%d/%Y").strftime("%Y%m%d")
                          for d in dates[:2]) if len(dates) >= 2 else None
             if len(times) == 2:
-                for day in re.findall("Mon|Tue|Wed|Thu", row[name]):
+                for day in re.findall("Sun|Mon|Tue|Wed|Thu|Fri|Sat", row[name]):
                     slot = (DAYS[day], f"{clock(times[0])}-{clock(times[1])}")
                     old = meetings.get(slot)
                     meetings[slot] = ((min(old[0], span[0]), max(old[1], span[1]))
                                       if old and span else old or span)
+    if not meetings and not any((row[n] or "").strip() for n in row.keys()
+                                if n == "Days" or n.startswith("Days ")):
+        meetings[("O", "0000-0000")] = None  # no set days or times: online column
     if meetings:
-        ordered = sorted(meetings.items(), key=lambda m: ("MTWR".index(m[0][0]), m[0][1]))
+        ordered = sorted(meetings.items(), key=lambda m: ("UMTWRFSO".index(m[0][0]), m[0][1]))
         seats = "/".join(str(row[k] or 0) for k in ("Available", "Capacity", "Waitlisted"))
         programs = {"Shared by many programs" if p.startswith("Shared (") else p
                     for p in row["Program"].split("; ")} - {"Not listed in a program", ""}
