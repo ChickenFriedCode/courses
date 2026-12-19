@@ -31,22 +31,29 @@ for row in db.execute("SELECT * FROM courses"):
     first = datetime.strptime(start.group(), "%m/%d/%Y")
     key = f"{first.year}-{season(first.month)}"
     course, section = f"{parts[0]} {parts[1]}", parts[2]
-    meetings = set()
+    meetings = {}  # (day, time) -> (first date, last date) or None
     for name in row.keys():  # Days, Days 2, Days 3...
         if name == "Days" or name.startswith("Days "):
             times = re.findall(r"\d{1,2}:\d\d\s*[AP]M", row["Time" + name[4:]])
+            dates = (re.findall(r"\d\d/\d\d/\d{4}", row["Dates" + name[4:]])
+                     or re.findall(r"\d\d/\d\d/\d{4}", row["Dates"]))
+            span = tuple(datetime.strptime(d, "%m/%d/%Y").strftime("%Y%m%d")
+                         for d in dates[:2]) if len(dates) >= 2 else None
             if len(times) == 2:
                 for day in re.findall("Mon|Tue|Wed|Thu", row[name]):
-                    meetings.add((DAYS[day], f"{clock(times[0])}-{clock(times[1])}"))
+                    slot = (DAYS[day], f"{clock(times[0])}-{clock(times[1])}")
+                    old = meetings.get(slot)
+                    meetings[slot] = ((min(old[0], span[0]), max(old[1], span[1]))
+                                      if old and span else old or span)
     if meetings:
-        ordered = sorted(meetings, key=lambda m: ("MTWR".index(m[0]), m[1]))
+        ordered = sorted(meetings.items(), key=lambda m: ("MTWR".index(m[0][0]), m[0][1]))
         seats = "/".join(str(row[k] or 0) for k in ("Available", "Capacity", "Waitlisted"))
         programs = {"Shared by many programs" if p.startswith("Shared (") else p
                     for p in row["Program"].split("; ")} - {"Not listed in a program", ""}
         titles, sections = terms.setdefault(key, ({}, {}))
         titles[course] = row["Title"]
         sections[(course, section)] = (
-            f"{course}|{section}|{','.join(f'{d} {t}' for d, t in ordered)}|{seats}|{row['Location']}|{';'.join(sorted(programs))}")
+            f"{course}|{section}|{','.join(f'{d} {t}' + (f' {s[0]}-{s[1]}' if s else '') for (d, t), s in ordered)}|{seats}|{row['Location']}|{';'.join(sorted(programs))}")
 
 if not terms:
     sys.exit("No classes with Monday-Thursday meeting times were found.")

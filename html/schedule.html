@@ -59,6 +59,9 @@ td.t{border-left:0;font-size:11px;color:var(--muted);text-align:right;padding-ri
 #theme{float:right;margin-top:10px;font:inherit;font-size:12px;padding:4px 12px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer}
 .pp.on{background:var(--hl);font-weight:600}
 .pp button[data-i]{color:var(--fg);font-size:13px;padding:0}
+#share{font:inherit;padding:6px 12px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.chip.cf{box-shadow:0 0 0 2px var(--cf);background:color-mix(in srgb,var(--cf) 22%,var(--card))}
+.chip .cft,#info .cft{color:var(--fg);font-weight:600}
 </style>
 <script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -72,6 +75,7 @@ td.t{border-left:0;font-size:11px;color:var(--muted);text-align:right;padding-ri
 <div class="bar">
 <input type="search" id="q" placeholder="Search course, title, section">
 <label><input type="checkbox" id="open"> Open seats only</label>
+<button type="button" id="share">Copy link</button>
 </div>
 <div class="deps" id="dep"></div>
 <p class="count" id="count"></p>
@@ -86,14 +90,38 @@ const H={AMT:15,COL:45,ECE:285,EEM:150,EET:335,IMT:190,MFG:240,MTT:90};
 const DAYS="MTWR",DN={M:"Mon",T:"Tue",W:"Wed",R:"Thu"};
 const mins=s=>+s.slice(0,2)*60+ +s.slice(2);
 let T={},items=[],term="",lo=8,hi=17;
-function build(D){items=[];D.forEach(r=>{const[c,s,m,k]=r.split("|"),[o,p,w]=k.split("/").map(Number);
- m.split(",").forEach(x=>{const[d,t]=x.split(" "),[a,b]=t.split("-");
-  [...d].forEach(ch=>items.push({c,s,d:ch,st:mins(a),en:mins(b),o,p,w,t:T[c]}))})});}
+// One entry per meeting day; ds and de are the first and last date (YYYYMMDD)
+function parse(r){const[c,s,m,k]=r.split("|"),[o,p,w]=k.split("/").map(Number),list=[];
+ m.split(",").forEach(x=>{const[d,t,dt]=x.split(" "),[a,b]=t.split("-"),[ds,de]=(dt||"").split("-").map(Number);
+  [...d].forEach(ch=>list.push({c,s,d:ch,st:mins(a),en:mins(b),ds:ds||0,de:de||99999999,o,p,w,t:T[c]}))});
+ return list}
+function build(D){items=[];D.forEach(r=>items.push(...parse(r)))}
+// ----- Time conflicts: classes that overlap for the same person share a color -----
+let SEC={},CF={};
+const CH=[0,28,52,135,185,225,275,325]; // conflict colors
+const clash=(a,b)=>a.some(x=>b.some(y=>x.d===y.d&&x.st<y.en&&y.st<x.en&&x.ds<=y.de&&y.ds<=x.de));
+function conflicts(){
+ CF={};const near={},by={},up={};
+ const root=x=>up[x]===undefined||up[x]===x?(up[x]=x):(up[x]=root(up[x]));
+ for(const k in A)if(k.startsWith(term+"|"))A[k].forEach(id=>(by[id]=by[id]||[]).push(k.slice(term.length+1)));
+ for(const id in by){
+  const ks=by[id],who=P.find(p=>p.id==id),name=who?who.name:"";
+  for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){
+   const a=SEC[ks[i]],b=SEC[ks[j]];
+   if(!a||!b||!clash(a,b))continue;
+   up[root(ks[i])]=root(ks[j]);
+   (near[ks[i]]=near[ks[i]]||[]).push([ks[j],name]);(near[ks[j]]=near[ks[j]]||[]).push([ks[i],name]);
+  }
+ }
+ const groups=[...new Set(Object.keys(near).map(root))].sort();
+ for(const k in near)CF[k]={hue:CH[groups.indexOf(root(k))%CH.length],codes:[...new Set(near[k].map(x=>x[0].replace("|"," ")))],text:near[k].map(x=>x[0].replace("|"," ")+" ("+esc(x[1])+")").join(", ")};
+}
 const f=(m,ap)=>{const h=Math.floor(m/60),x=m%60,h12=h%12||12;return h12+":"+String(x).padStart(2,"0")+(ap?(h<12?" AM":" PM"):"")};
 const rng=(a,b)=>(a<720)===(b<720)?f(a)+"–"+f(b,1):f(a,1)+"–"+f(b,1);
 const $=id=>document.getElementById(id);
 let sel=null,selC=null,selS=null;
 function render(){
+ conflicts();
  const q=$("q").value.trim().toLowerCase(),dep=[...document.querySelectorAll(".d.on")].map(b=>b.dataset.d),op=$("open").checked;
  const list=items.map((i,n)=>({...i,n})).filter(i=>(!only.size||(A[term+"|"+i.c+"|"+i.s]||[]).some(x=>only.has(x)))&&(!dep.length||dep.includes(i.c.slice(0,3)))&&(!op||i.o>0)&&(!q||(i.c+" "+i.s+" "+i.t).toLowerCase().includes(q)));
  list.sort((a,b)=>a.st-b.st||a.c.localeCompare(b.c)||a.s.localeCompare(b.s));
@@ -103,7 +131,7 @@ function render(){
   h+="<tr><td class=t>"+f(r*60,1).replace(":00","")+"</td>";
   for(const d of DAYS){
    h+="<td>"+list.filter(i=>i.d===d&&Math.floor(i.st/60)===r).map(i=>
-    '<button class="chip'+(i.o<1?" full":"")+(sel===i.c+i.s?" sel":"")+'" style="--h:'+H[i.c.slice(0,3)]+'" data-k="'+i.c+"|"+i.s+'"><b>'+i.c+" "+i.s+"</b><span>"+rng(i.st,i.en)+'</span><span class="s">Available '+i.o+' · Current '+(i.p-i.o)+'</span><span class="s">Total '+i.p+' · Waitlisted '+i.w+'</span>'+mk(i.c,i.s)+"</button>").join("")+"</td>";
+    '<button class="chip'+(i.o<1?" full":"")+(sel===i.c+i.s?" sel":"")+(CF[i.c+"|"+i.s]?" cf":"")+'" style="--h:'+H[i.c.slice(0,3)]+(CF[i.c+"|"+i.s]?";--cf:hsl("+CF[i.c+"|"+i.s].hue+" 85% 55%)":"")+'" data-k="'+i.c+"|"+i.s+'"><b>'+i.c+" "+i.s+"</b><span>"+rng(i.st,i.en)+'</span><span class="s">Available '+i.o+' · Current '+(i.p-i.o)+'</span><span class="s">Total '+i.p+' · Waitlisted '+i.w+'</span>'+(CF[i.c+"|"+i.s]?'<span class="s cft">⚠ Overlaps '+CF[i.c+"|"+i.s].codes.join(", ")+"</span>":"")+mk(i.c,i.s)+"</button>").join("")+"</td>";
   }
   h+="</tr>";
  }
@@ -129,14 +157,16 @@ const HU=[0,30,210,280,150,330,50,180],SY=["●","▲","■","◆","★","✚","
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const save=()=>{try{localStorage.setItem("cmiP",JSON.stringify({P,A}))}catch(e){}};
 const mk=(c,s)=>{const a=A[term+"|"+c+"|"+s]||[],l=P.filter(p=>a.includes(p.id));return l.length?'<i class="m">'+l.map(p=>'<em style="color:hsl('+p.h+' 70% 50%)">'+p.sym+'</em>').join("")+'</i>':""};
+// Weekly meeting time for everything a person is assigned to this semester
+const hrs=id=>{let m=0;for(const k in A)if(k.startsWith(term+"|")&&A[k].includes(id))(SEC[k.slice(term.length+1)]||[]).forEach(i=>m+=i.en-i.st);return +(m/60).toFixed(1)};
 const taken=id=>Object.keys(A).filter(k=>k.startsWith(term+"|")&&A[k].includes(id)).length;
-function renderP(){$("pl").innerHTML=P.map(p=>'<span class="pp'+(only.has(p.id)?' on':'')+'" style="--c:hsl('+p.h+' 70% 50%)"><button data-i="'+p.id+'" aria-pressed="'+only.has(p.id)+'"><b>'+p.sym+'</b> '+esc(p.name)+' <span class="hint">'+taken(p.id)+(taken(p.id)===1?' class':' classes')+'</span></button> <button data-r="'+p.id+'" aria-label="Remove '+esc(p.name)+'">×</button></span>').join("")}
+function renderP(){$("pl").innerHTML=P.map(p=>'<span class="pp'+(only.has(p.id)?' on':'')+'" style="--c:hsl('+p.h+' 70% 50%)"><button data-i="'+p.id+'" aria-pressed="'+only.has(p.id)+'"><b>'+p.sym+'</b> '+esc(p.name)+' <span class="hint">'+taken(p.id)+(taken(p.id)===1?' class':' classes')+' · '+hrs(p.id)+' hrs/wk</span></button> <button data-r="'+p.id+'" aria-label="Remove '+esc(p.name)+'">×</button></span>').join("")}
 function info(){
  if(!selC)return;
  const m=items.filter(i=>i.c===selC&&i.s===selS),g={};
  m.forEach(i=>{const k=rng(i.st,i.en);(g[k]=g[k]||[]).push(DN[i.d])});
  const t=Object.entries(g).map(([k,v])=>v.join(", ")+" "+k).join("; "),x=m[0],a=A[term+"|"+selC+"|"+selS]||[];
- $("info").innerHTML="<b>"+selC+" "+selS+"</b> · "+esc(x.t)+"<br>"+t+"<br>"+"Available "+x.o+" · Current "+(x.p-x.o)+" · Total "+x.p+" · Waitlisted "+x.w+'<div class="pk">'+(P.length?P.map(p=>'<button class="pb'+(a.includes(p.id)?' on':'')+'" data-p="'+p.id+'" style="--c:hsl('+p.h+' 70% 50%)">'+p.sym+' '+esc(p.name)+'</button>').join(""):'<span class="hint">Add a name above to assign people to this class.</span>')+'</div>';
+ $("info").innerHTML="<b>"+selC+" "+selS+"</b> · "+esc(x.t)+"<br>"+t+"<br>"+"Available "+x.o+" · Current "+(x.p-x.o)+" · Total "+x.p+" · Waitlisted "+x.w+(CF[selC+"|"+selS]?'<div class="cft">⚠ Time overlap: '+CF[selC+"|"+selS].text+'</div>':"")+'<div class="pk">'+(P.length?P.map(p=>'<button class="pb'+(a.includes(p.id)?' on':'')+'" data-p="'+p.id+'" style="--c:hsl('+p.h+' 70% 50%)">'+p.sym+' '+esc(p.name)+'</button>').join(""):'<span class="hint">Add a name above to assign people to this class.</span>')+'</div>';
 }
 function addP(){const n=$("pn").value.trim();if(!n)return;const u=P.map(p=>p.k);let k=[0,1,2,3,4,5,6,7].find(x=>!u.includes(x));if(k===undefined)k=P.length%8;P.push({id:++nid,name:n,k,h:HU[k],sym:SY[k]});$("pn").value="";save();renderP();info();render()}
 $("pa").addEventListener("click",addP);
@@ -156,14 +186,21 @@ function fillProg(values){
 $("prog").addEventListener("change",label);
 document.addEventListener("click",e=>{if(!$("prog").contains(e.target))$("prog").open=false});
 function show(data){
- DATA=data;T=data.T;
+ DATA=data;T=data.T;SEC={};data.D.forEach(r=>{const m=parse(r);if(m.length)SEC[m[0].c+"|"+m[0].s]=m});
  fill("loc",data.D.map(r=>r.split("|")[4]));
  fillProg(data.D.flatMap(r=>r.split("|")[5].split(";")));
  $("msg").textContent="Choose a program or location.";
  if(restore){
   $("prog").querySelectorAll("input").forEach(c=>c.checked=(restore.p||[]).includes(c.value));label();
   $("loc").value=restore.l||"";if($("loc").selectedIndex<0)$("loc").value="";
-  restore=null;narrow();
+  const link=restore.link;restore=null;
+  if(link)applyPeople(link);
+  narrow();
+  if(link){
+   $("q").value=link.q;$("open").checked=!!link.o;
+   document.querySelectorAll(".d[data-d]").forEach(b=>b.classList.toggle("on",link.d.includes(b.dataset.d)));
+   renderP();render();remember();
+  }
  }
 }
 function narrow(){
@@ -177,7 +214,7 @@ function narrow(){
  const deps=[...new Set(rows.map(r=>r.split(" ")[0]))].sort();
  deps.forEach(p=>{if(!(p in H))H[p]=[...p].reduce((n,c)=>n*31+c.charCodeAt(0),0)%360});
  $("dep").innerHTML=deps.map(p=>'<button class="d" data-d="'+p+'" style="--h:'+H[p]+'">'+p+'</button>').join("")+'<button class="d clr" data-c="1">Clear</button>';
- $("asof").textContent="Data as of "+new Date(DATA.updated).toLocaleString()+".";
+ $("asof").textContent="Last checked: "+new Date(DATA.updated).toLocaleString()+".";
  $("app").hidden=false;$("msg").textContent="";render();
 }
 function pick(){
@@ -190,7 +227,7 @@ function pick(){
  if(!(window.TERMS[y]||[]).includes(s)){$("msg").textContent="No classes for that semester.";return}
  $("msg").textContent="Loading…";
  const want=term,el=document.createElement("script");
- el.src="data/"+want+".js";
+ el.src="data/"+want+".js?v="+Date.now(); // skip the cached copy
  el.onload=()=>{el.remove();if(term===want)show(window.GRID)};
  el.onerror=()=>{el.remove();$("msg").textContent="Could not load that semester. Run the scraper again."};
  document.body.appendChild(el);
@@ -200,16 +237,68 @@ else $("msg").textContent="No data found. Run the scraper first.";
 ["prog","loc"].forEach(id=>$(id).addEventListener("change",narrow));
 ["yr","sem"].forEach(id=>$(id).addEventListener("change",pick));
 $("yr").value=$("sem").value="";
+// Pick up newer scraper results while the page stays open
+function refresh(){
+ if(!DATA||!term||document.hidden)return;
+ const want=term,el=document.createElement("script");
+ el.src="data/"+want+".js?v="+Date.now();
+ el.onload=()=>{el.remove();if(term===want&&window.GRID.updated!==DATA.updated){restore={p:picked(),l:$("loc").value};show(window.GRID)}};
+ el.onerror=()=>el.remove();
+ document.body.appendChild(el);
+}
+setInterval(refresh,5*60*1000);
+document.addEventListener("visibilitychange",refresh);
 // Remember the last year, semester, programs and location
 function remember(){restore=null;try{localStorage.setItem("cmiSel",JSON.stringify({y:$("yr").value,s:$("sem").value,p:picked(),l:$("loc").value}))}catch(e){}}
 ["yr","sem","prog","loc"].forEach(id=>$(id).addEventListener("change",remember));
 try{restore=JSON.parse(localStorage.getItem("cmiSel"))}catch(e){}
-if(restore&&window.TERMS){
+if(restore&&window.TERMS&&!location.hash.startsWith("#s=")){
  $("yr").value=restore.y;$("sem").value=restore.s;
  if($("yr").selectedIndex<0||$("sem").selectedIndex<0){$("yr").value=$("sem").value="";restore=null}
  else pick();
 }
 renderP();
+// ----- Share links: the setup travels in the part of the address after # -----
+function shareLink(){
+ const ids=P.map(p=>p.id),a={};
+ for(const k in A)if(k.startsWith(term+"|"))a[k.slice(term.length+1)]=A[k].map(id=>ids.indexOf(id));
+ const x={y:$("yr").value,s:$("sem").value,p:picked(),l:$("loc").value,q:$("q").value,o:$("open").checked,
+  d:[...document.querySelectorAll(".d.on")].map(b=>b.dataset.d),n:P.map(p=>[p.name,p.k]),a,f:[...only].map(id=>ids.indexOf(id))};
+ const bytes=new TextEncoder().encode(JSON.stringify(x));
+ return location.href.split("#")[0]+"#s="+btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(""));
+}
+function applyPeople(x){
+ const ids=x.n.map(([name,k])=>{
+  let p=P.find(v=>v.name===String(name));
+  if(!p){const c=Math.abs(parseInt(k)||0)%8;p={id:++nid,name:String(name),k:c,h:HU[c],sym:SY[c]};P.push(p)}
+  return p.id});
+ const mine={},theirs={};
+ for(const k in A)if(k.startsWith(term+"|"))mine[k]=A[k];
+ for(const cs in x.a){const v=x.a[cs].map(i=>ids[i]).filter(Boolean);if(v.length)theirs[term+"|"+cs]=v}
+ const text=o=>Object.keys(o).sort().map(k=>k+":"+[...o[k]].sort()).join(";");
+ if(!Object.keys(mine).length||text(mine)===text(theirs)||confirm("Replace your class assignments for this semester with the ones in the link?")){
+  for(const k in mine)delete A[k];
+  Object.assign(A,theirs);
+ }
+ x.f.forEach(i=>{if(ids[i])only.add(ids[i])});
+ save();
+}
+$("share").addEventListener("click",()=>{
+ const url=shareLink(),manual=()=>prompt("Copy this link:",url);
+ if(!navigator.clipboard){manual();return}
+ navigator.clipboard.writeText(url).then(()=>{$("share").textContent="Copied!";setTimeout(()=>$("share").textContent="Copy link",2000)},manual);
+});
+function openShared(){
+ if(!location.hash.startsWith("#s=")||!window.TERMS)return;
+ try{
+  const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(3)),c=>c.charCodeAt(0))));
+  history.replaceState(null,"",location.href.split("#")[0]);
+  if(!(window.TERMS[x.y]||[]).includes(x.s)){$("msg").textContent="The semester in that link isn't available.";return}
+  restore={p:x.p,l:x.l,link:x};$("yr").value=x.y;$("sem").value=x.s;pick();
+ }catch(e){$("msg").textContent="That link is incomplete or damaged."}
+}
+openShared();
+window.addEventListener("hashchange",openShared);
 ["q","open"].forEach(id=>$(id).addEventListener("input",render));
 $("dep").addEventListener("click",e=>{const b=e.target.closest(".d");if(!b)return;if(b.dataset.c)document.querySelectorAll(".d.on").forEach(x=>x.classList.remove("on"));else b.classList.toggle("on");render();});
 </script>
